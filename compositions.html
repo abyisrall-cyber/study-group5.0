@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compositions — EduPlateforme CI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bleu-nuit:#0B2545; --bleu-academique:#1D4E89; --bleu-ciel:#4E8FE3;
+    --emeraude:#0E9F6E; --emeraude-clair:#D1FAE5; --blanc-casse:#F8FAFC;
+  }
+  body{font-family:'Inter',sans-serif; background:var(--blanc-casse); color:var(--bleu-nuit); margin:0;}
+  h1,h2,h3,.font-display{font-family:'Space Grotesk',sans-serif;}
+  .card{background:#fff; border:1px solid #E5EEF9; border-radius:1rem;}
+  .nav-link.active{color:var(--emeraude); font-weight:600;}
+  .barre-fond{background:#E2ECFA;}
+  .barre-remplie{background:var(--emeraude); transition:width .4s ease;}
+  .chrono{font-family:'Space Grotesk',monospace; font-variant-numeric:tabular-nums;}
+  .note-btn{border:1px solid #E5EEF9; transition:.15s;}
+  .note-btn:hover{border-color:var(--bleu-ciel);}
+  .note-btn.selectionne{border-color:var(--emeraude); background:var(--emeraude-clair);}
+  .enonce-texte{white-space:pre-line; line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="flex min-h-screen">
+
+  <aside class="w-64 bg-white border-r border-slate-100 hidden md:flex flex-col p-6 sticky top-0 h-screen">
+    <div class="flex items-center gap-2 font-display font-bold text-lg mb-10">
+      <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white" style="background:var(--emeraude)">É</span>
+      EduPlateforme <span style="color:var(--emeraude)">CI</span>
+    </div>
+    <nav class="flex flex-col gap-1 text-sm text-slate-600">
+      <a class="nav-link px-3 py-2 rounded-lg hover:bg-slate-50" href="/dashboard.html">Tableau de bord</a>
+      <a class="nav-link px-3 py-2 rounded-lg hover:bg-slate-50" href="/matieres.html">Mes matières</a>
+      <a class="nav-link px-3 py-2 rounded-lg hover:bg-slate-50" href="/groupes.html">Groupes d'étude</a>
+      <a class="nav-link active px-3 py-2 rounded-lg" href="/compositions.html" style="background:var(--emeraude-clair)">Compositions</a>
+      <a class="nav-link px-3 py-2 rounded-lg hover:bg-slate-50" href="#">Mon profil</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-5 md:p-10">
+    <h1 class="font-display text-2xl md:text-3xl font-bold mb-6">Compositions</h1>
+
+    <!-- ÉCRAN 1 : choix du mode + sujet -->
+    <div id="ecran-choix" class="grid md:grid-cols-2 gap-6 max-w-3xl">
+      <div class="card p-6">
+        <div class="w-11 h-11 rounded-full flex items-center justify-center text-white font-display font-bold mb-4" style="background:var(--bleu-academique)">👥</div>
+        <h2 class="font-display font-semibold text-lg mb-2">En groupe d'étude</h2>
+        <p class="text-slate-500 text-sm mb-5">Lance une composition commune avec ton groupe et compare vos scores en direct.</p>
+        <select id="select-matiere-groupe" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-3"></select>
+        <select id="select-sujet-groupe" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-4"></select>
+        <button onclick="lancerComposition('groupe')" class="w-full py-2.5 rounded-full text-white font-semibold" style="background:var(--bleu-academique)">Lancer avec mon groupe</button>
+      </div>
+
+      <div class="card p-6">
+        <div class="w-11 h-11 rounded-full flex items-center justify-center text-white font-display font-bold mb-4" style="background:var(--emeraude)">🌍</div>
+        <h2 class="font-display font-semibold text-lg mb-2">Ligne ouverte</h2>
+        <p class="text-slate-500 text-sm mb-5">Matchmaking public : compose avec d'autres élèves de ton niveau, connectés maintenant.</p>
+        <select id="select-matiere-ligne" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-3"></select>
+        <select id="select-sujet-ligne" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-4"></select>
+        <button onclick="lancerComposition('ligne')" class="w-full py-2.5 rounded-full text-white font-semibold" style="background:var(--emeraude)">Composer en ligne</button>
+      </div>
+
+      <div class="card p-6 md:col-span-2">
+        <h2 class="font-display font-semibold text-lg mb-2">Solo (sans chrono partagé)</h2>
+        <p class="text-slate-500 text-sm mb-5">Révise seul(e) à ton rythme, avec le corrigé officiel à la fin de chaque partie.</p>
+        <select id="select-matiere-solo" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-3"></select>
+        <select id="select-sujet-solo" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-4"></select>
+        <button onclick="lancerComposition('solo')" class="w-full py-2.5 rounded-full text-white font-semibold" style="background:var(--bleu-nuit)">Commencer seul(e)</button>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 2 : file d'attente (matchmaking) -->
+    <div id="ecran-attente" class="hidden max-w-md mx-auto text-center card p-10 mt-10">
+      <div class="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-white text-2xl mb-4 animate-pulse" style="background:var(--emeraude)">⏳</div>
+      <h2 class="font-display font-semibold text-lg mb-2">Recherche d'élèves…</h2>
+      <p id="attente-texte" class="text-slate-500 text-sm mb-6">En attente d'autres élèves sur ce sujet…</p>
+      <button onclick="annulerAttente()" class="text-sm text-slate-400 hover:text-red-500">Annuler</button>
+    </div>
+
+    <!-- ÉCRAN 3 : composition en cours -->
+    <div id="ecran-composition" class="hidden">
+      <div class="flex items-center justify-between mb-6 max-w-4xl">
+        <h2 class="font-display text-xl font-bold" id="titre-composition">Composition</h2>
+        <div class="chrono text-2xl font-bold" style="color:var(--emeraude)" id="chrono">20:00</div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6 max-w-5xl">
+        <!-- Partie en cours -->
+        <div class="lg:col-span-2 card p-6">
+          <p class="text-xs text-slate-400 mb-2" id="question-numero">Partie 1/5</p>
+          <p class="font-semibold mb-1" id="partie-nom">Exercice 1</p>
+          <p class="text-xs text-slate-400 mb-4" id="partie-bareme">2 points</p>
+          <p class="enonce-texte text-sm mb-5" id="question-enonce">Énoncé…</p>
+
+          <textarea id="zone-reponse" rows="5" placeholder="Écris ta réponse ici (brouillon, non sauvegardé)…"
+            class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-4"></textarea>
+
+          <button id="btn-voir-corrige" onclick="afficherCorrige()"
+            class="px-5 py-2 rounded-full text-sm font-semibold border mb-4" style="border-color:var(--bleu-academique); color:var(--bleu-academique)">
+            Voir le corrigé
+          </button>
+
+          <div id="zone-corrige" class="hidden mb-5 p-4 rounded-lg text-sm" style="background:var(--emeraude-clair)">
+            <p class="font-semibold mb-1">Corrigé</p>
+            <p class="enonce-texte" id="texte-corrige"></p>
+          </div>
+
+          <div id="zone-notation" class="hidden mb-5">
+            <p class="text-xs text-slate-400 mb-2">Comment tu t'en sors sur cette partie ?</p>
+            <div class="flex gap-2" id="boutons-notation"></div>
+          </div>
+
+          <button onclick="partieSuivante()" class="px-6 py-2.5 rounded-full text-white font-semibold" style="background:var(--bleu-academique)">Partie suivante →</button>
+        </div>
+
+        <!-- Progression live des autres participants -->
+        <div class="card p-5">
+          <h3 class="font-semibold text-sm mb-4">Progression en direct</h3>
+          <div id="liste-participants" class="space-y-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 4 : résultats -->
+    <div id="ecran-resultats" class="hidden max-w-md mx-auto text-center card p-10 mt-10">
+      <div class="text-4xl mb-3">🏆</div>
+      <h2 class="font-display text-xl font-bold mb-1">Composition terminée !</h2>
+      <p class="text-slate-500 text-sm mb-6">Ton estimation : <span class="font-bold" style="color:var(--emeraude)" id="score-final">16/20</span></p>
+      <a href="/dashboard.html" class="inline-block px-6 py-2.5 rounded-full text-white font-semibold" style="background:var(--emeraude)">Retour au tableau de bord</a>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import {
+    observerConnexion, chargerProfil, mettreAJourProgression, ecouterProgressionComposition,
+    rejoindreMatchmaking, ecouterFileMatchmaking
+  } from './supabase-config.js';
+
+  const NOMS_MATIERES = {
+    "mathematiques": "Mathématiques", "physique-chimie": "Physique-Chimie", "svt": "SVT",
+    "histoire-geographie": "Histoire-Géographie", "francais": "Français", "philosophie": "Philosophie",
+    "anglais": "Anglais", "allemand": "Allemand", "espagnol": "Espagnol",
+  };
+
+  let uidCourant = null, profilCourant = null;
+  let TOUS_SUJETS = []; // contenu de data/exercices.json
+
+  try {
+    observerConnexion(async (user) => {
+      if (!user) { window.location.href = '/index.html'; return; }
+      uidCourant = user.id;
+      try { profilCourant = await chargerProfil(uidCourant); }
+      catch (err) { console.error("Impossible de charger le profil :", err); }
+    });
+  } catch (err) { console.error("Erreur d'authentification :", err); }
+
+  // --- Chargement des sujets réels (BEPC/BAC) depuis data/exercices.json ---
+  fetch('/data/exercices.json').then(r => r.json()).then(data => {
+    TOUS_SUJETS = data;
+    remplirSelectsMatieres();
+  }).catch(err => console.error("Impossible de charger les sujets :", err));
+
+  function nomLisible(matiereId){
+    const [sujet, classe] = matiereId.split(/-(?=3eme|terminale)/);
+    return `${NOMS_MATIERES[sujet] || sujet} (${classe === '3eme' ? '3ème' : 'Terminale'})`;
+  }
+
+  function remplirSelectsMatieres(){
+    const matiereIds = [...new Set(TOUS_SUJETS.map(s => s.matiereId))].sort();
+    ['groupe','ligne','solo'].forEach(mode => {
+      const selMat = document.getElementById(`select-matiere-${mode}`);
+      selMat.innerHTML = matiereIds.map(id => `<option value="${id}">${nomLisible(id)}</option>`).join('');
+      selMat.addEventListener('change', () => remplirSelectSujet(mode));
+      remplirSelectSujet(mode);
+    });
+  }
+
+  function remplirSelectSujet(mode){
+    const matiereId = document.getElementById(`select-matiere-${mode}`).value;
+    const selSujet = document.getElementById(`select-sujet-${mode}`);
+    const sujets = TOUS_SUJETS.filter(s => s.matiereId === matiereId);
+    selSujet.innerHTML = sujets.map(s => `<option value="${s.id}">${s.titre}</option>`).join('');
+  }
+
+  // --- État de la composition en cours ---
+  let sujetActif = null;         // l'objet exercice complet (avec .parties)
+  let indexPartie = 0, chronoInterval = null, tempsRestant = 20*60;
+  let compoIdActive = null, arreterEcouteProgression = null;
+  let scoreObtenu = 0, bareme_total = 0;
+
+  window.lancerComposition = function(mode){
+    const sujetId = document.getElementById(`select-sujet-${mode}`).value;
+    sujetActif = TOUS_SUJETS.find(s => s.id === sujetId);
+    if (!sujetActif) { alert("Choisis d'abord un sujet."); return; }
+
+    document.getElementById('ecran-choix').classList.add('hidden');
+
+    if (mode === 'ligne') {
+      const serverId = profilCourant?.server_id || "TLE-D";
+      rejoindreMatchmaking(serverId, sujetActif.matiereId, uidCourant);
+      document.getElementById('ecran-attente').classList.remove('hidden');
+      ecouterFileMatchmaking(serverId, sujetActif.matiereId, (file) => {
+        const nb = Object.keys(file || {}).length;
+        document.getElementById('attente-texte').textContent = `${nb} élève(s) en attente sur ce sujet…`;
+        if (nb >= 2) demarrerComposition();
+      });
+    } else {
+      demarrerComposition();
+    }
+  };
+
+  window.annulerAttente = function(){
+    document.getElementById('ecran-attente').classList.add('hidden');
+    document.getElementById('ecran-choix').classList.remove('hidden');
+  };
+
+  function dureeEnSecondes(duree){
+    // "2h", "3h30", "4h" -> secondes. Par défaut 20 min si absent.
+    if (!duree) return 20*60;
+    const m = duree.match(/(\d+)h(\d+)?/);
+    if (!m) return 20*60;
+    const h = parseInt(m[1]||0), min = parseInt(m[2]||0);
+    return h*3600 + min*60;
+  }
+
+  function demarrerComposition(){
+    document.getElementById('ecran-attente').classList.add('hidden');
+    document.getElementById('ecran-composition').classList.remove('hidden');
+    document.getElementById('titre-composition').textContent = `Composition — ${sujetActif.titre}`;
+    compoIdActive = sujetActif.id + '-' + Date.now();
+    indexPartie = 0; scoreObtenu = 0;
+    bareme_total = sujetActif.parties.reduce((s,p) => s + (p.bareme||0), 0) || 20;
+    tempsRestant = dureeEnSecondes(sujetActif.duree);
+
+    afficherPartie();
+    demarrerChrono();
+
+    arreterEcouteProgression = ecouterProgressionComposition(compoIdActive, (participants) => {
+      const cont = document.getElementById('liste-participants');
+      const entries = Object.entries(participants);
+      cont.innerHTML = entries.length ? entries.map(([uid, p]) => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span>${uid === uidCourant ? 'Toi' : uid.slice(0,6)}</span>
+            <span>${p.progression || 0}%</span>
+          </div>
+          <div class="barre-fond h-2 rounded-full overflow-hidden">
+            <div class="barre-remplie h-full" style="width:${p.progression || 0}%"></div>
+          </div>
+        </div>`).join('') : `<p class="text-xs text-slate-400">En attente de la progression des autres participants…</p>`;
+    });
+  }
+
+  function demarrerChrono(){
+    clearInterval(chronoInterval);
+    chronoInterval = setInterval(() => {
+      tempsRestant--;
+      const h = Math.floor(tempsRestant/3600);
+      const min = String(Math.floor((tempsRestant%3600)/60)).padStart(2,'0');
+      const sec = String(tempsRestant%60).padStart(2,'0');
+      document.getElementById('chrono').textContent = h > 0 ? `${h}:${min}:${sec}` : `${min}:${sec}`;
+      if (tempsRestant <= 0) { clearInterval(chronoInterval); terminerComposition(); }
+    }, 1000);
+  }
+
+  function afficherPartie(){
+    const p = sujetActif.parties[indexPartie];
+    document.getElementById('question-numero').textContent = `Partie ${indexPartie+1}/${sujetActif.parties.length}`;
+    document.getElementById('partie-nom').textContent = p.nom || `Partie ${indexPartie+1}`;
+    document.getElementById('partie-bareme').textContent = p.bareme ? `${p.bareme} point${p.bareme>1?'s':''}` : '';
+    document.getElementById('question-enonce').textContent = p.enonce || '';
+    document.getElementById('zone-reponse').value = '';
+    document.getElementById('zone-corrige').classList.add('hidden');
+    document.getElementById('zone-notation').classList.add('hidden');
+    document.getElementById('btn-voir-corrige').classList.remove('hidden');
+
+    const corrige = p.corrige || sujetActif.corrige;
+    document.getElementById('btn-voir-corrige').disabled = false;
+    document.getElementById('btn-voir-corrige').onclick = () => afficherCorrige(corrige, p.bareme || 0);
+  }
+
+  window.afficherCorrige = function(corrige, bareme){
+    const zone = document.getElementById('zone-corrige');
+    document.getElementById('texte-corrige').textContent = corrige
+      ? corrige
+      : "Corrigé non fourni pour cette partie dans le document source — compare ta réponse avec ton professeur ou ton groupe d'étude.";
+    zone.classList.remove('hidden');
+    document.getElementById('btn-voir-corrige').classList.add('hidden');
+
+    if (bareme > 0) {
+      const notation = document.getElementById('zone-notation');
+      const cont = document.getElementById('boutons-notation');
+      cont.innerHTML = `
+        <button class="note-btn px-4 py-2 rounded-lg text-sm" data-fraction="0">À revoir</button>
+        <button class="note-btn px-4 py-2 rounded-lg text-sm" data-fraction="0.5">Partiel</button>
+        <button class="note-btn px-4 py-2 rounded-lg text-sm" data-fraction="1">Maîtrisé</button>`;
+      cont.querySelectorAll('.note-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          cont.querySelectorAll('.note-btn').forEach(b => b.classList.remove('selectionne'));
+          btn.classList.add('selectionne');
+          cont.dataset.fractionChoisie = btn.dataset.fraction;
+        });
+      });
+      delete cont.dataset.fractionChoisie;
+      notation.classList.remove('hidden');
+    }
+  };
+
+  window.partieSuivante = function(){
+    const p = sujetActif.parties[indexPartie];
+    const cont = document.getElementById('boutons-notation');
+    if (p.bareme > 0 && cont.dataset.fractionChoisie !== undefined) {
+      scoreObtenu += p.bareme * parseFloat(cont.dataset.fractionChoisie);
+    }
+    indexPartie++;
+    const progression = Math.round((indexPartie / sujetActif.parties.length) * 100);
+    mettreAJourProgression(compoIdActive, uidCourant, Math.min(progression,100), scoreObtenu);
+
+    if (indexPartie >= sujetActif.parties.length) {
+      terminerComposition();
+    } else {
+      afficherPartie();
+    }
+  };
+
+  function terminerComposition(){
+    clearInterval(chronoInterval);
+    if (arreterEcouteProgression) arreterEcouteProgression();
+    document.getElementById('ecran-composition').classList.add('hidden');
+    document.getElementById('ecran-resultats').classList.remove('hidden');
+    const note = Math.round((scoreObtenu / bareme_total) * 20);
+    document.getElementById('score-final').textContent = `${Math.max(0,Math.min(20,note))}/20`;
+  }
+</script>
+</body>
+</html>
